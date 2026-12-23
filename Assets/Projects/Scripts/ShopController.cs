@@ -25,7 +25,7 @@ public class ShopController : MonoBehaviour
     [SerializeField] private TextMeshProUGUI feedbackText;
 
     [Header("Pack Settings")]
-    [SerializeField] private int packPrice = 75;
+    [SerializeField] private int packPrice = 20;
 
     [Header("Animation Settings")]
     [Tooltip("How long the popup animation takes.")]

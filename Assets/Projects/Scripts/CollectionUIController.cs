@@ -97,12 +97,147 @@ public class CollectionUIController : MonoBehaviour
     {
         CardInventory.ForceReload();
 
+        ApplySewerSkin();
         BuildScrollGrid();
         PopulateGrid();
         SetupCombineSlots();
         SetupButtons();
         ClearPreview();
         UpdateCombineButton();
+    }
+
+    // ═══════════════════════════════════════════════════════════════
+    //  Visual Skin (sprites from Resources/CollectionScreen)
+    // ═══════════════════════════════════════════════════════════════
+
+    private void ApplySewerSkin()
+    {
+        Sprite background    = Resources.Load<Sprite>("CollectionScreen/UI_CollectionBox_Background");
+        Sprite box           = Resources.Load<Sprite>("CollectionScreen/UI_CollectionBox");
+        Sprite merge         = Resources.Load<Sprite>("CollectionScreen/UI_MergeButton");
+        Sprite mergeDisabled = Resources.Load<Sprite>("CollectionScreen/UI_MergeButton_Disabled");
+
+        // Full-screen sewer background
+        if (background != null)
+        {
+            Transform canvasRoot = collectionPanel != null
+                ? collectionPanel.GetComponentInParent<Canvas>()?.transform
+                : null;
+            Transform bgTransform = canvasRoot != null ? canvasRoot.Find("Background") : null;
+            Image bgImage = bgTransform != null ? bgTransform.GetComponent<Image>() : null;
+            if (bgImage != null)
+            {
+                bgImage.sprite = background;
+                bgImage.color = Color.white;
+                bgImage.preserveAspect = false;
+            }
+        }
+
+        // Collection panel box
+        if (box != null && collectionPanel != null)
+        {
+            Image panelImage = collectionPanel.GetComponent<Image>();
+            if (panelImage == null)
+            {
+                panelImage = collectionPanel.gameObject.AddComponent<Image>();
+                panelImage.raycastTarget = false;
+            }
+            panelImage.sprite = box;
+            panelImage.color = Color.white;
+        }
+
+        // Merge button: pipe sprite with the label kept on top,
+        // sprite-swapping between enabled/disabled art
+        if (merge != null && combineButton != null)
+        {
+            Image buttonImage = combineButton.GetComponent<Image>();
+            if (buttonImage != null)
+            {
+                buttonImage.sprite = merge;
+                buttonImage.color = Color.white;
+                buttonImage.preserveAspect = true;
+            }
+
+            if (mergeDisabled != null)
+            {
+                combineButton.transition = Selectable.Transition.SpriteSwap;
+                SpriteState state = combineButton.spriteState;
+                state.highlightedSprite = merge;
+                state.pressedSprite = merge;
+                state.selectedSprite = merge;
+                state.disabledSprite = mergeDisabled;
+                combineButton.spriteState = state;
+            }
+
+            RectTransform buttonRect = combineButton.transform as RectTransform;
+            if (buttonRect != null)
+            {
+                buttonRect.sizeDelta = new Vector2(360f, 100f);
+            }
+
+            TextMeshProUGUI buttonLabel = combineButton.GetComponentInChildren<TextMeshProUGUI>();
+            if (buttonLabel != null)
+            {
+                buttonLabel.fontSize = 38f;
+                buttonLabel.fontStyle = FontStyles.Bold;
+                buttonLabel.color = Color.white;
+            }
+        }
+
+        ApplyMockupLayout();
+    }
+
+    /// <summary>
+    /// Repositions and restyles the texts to match the collection screen
+    /// mockup: title inside the panel's tab, "Combine Items" heading with
+    /// the rule description under it, no centre divider.
+    /// </summary>
+    private void ApplyMockupLayout()
+    {
+        Transform canvasRoot = collectionPanel != null
+            ? collectionPanel.GetComponentInParent<Canvas>()?.transform
+            : null;
+
+        // "Collection" title sits on the dark tab at the panel's top-left
+        Transform titleTransform = collectionPanel != null ? collectionPanel.Find("CollectionTitle") : null;
+        TextMeshProUGUI titleText = titleTransform != null ? titleTransform.GetComponent<TextMeshProUGUI>() : null;
+        if (titleText != null)
+        {
+            titleText.alignment = TextAlignmentOptions.Left;
+            titleText.fontSize = 38f;
+            titleText.color = Color.white;
+            titleText.rectTransform.anchoredPosition = new Vector2(0f, -45f);
+            titleText.rectTransform.offsetMin = new Vector2(85f, titleText.rectTransform.offsetMin.y);
+        }
+
+        // Right-hand heading
+        Transform combineTitleTransform = canvasRoot != null ? canvasRoot.Find("CombineTitle") : null;
+        TextMeshProUGUI combineTitleText = combineTitleTransform != null ? combineTitleTransform.GetComponent<TextMeshProUGUI>() : null;
+        if (combineTitleText != null)
+        {
+            combineTitleText.text = "Combine Items";
+            combineTitleText.color = new Color(0.75f, 0.95f, 0.8f);
+        }
+
+        // Rule description moves under the heading, left-aligned in green
+        if (ruleText != null)
+        {
+            RectTransform ruleRect = ruleText.rectTransform;
+            ruleRect.anchorMin = new Vector2(0.5f, 0.5f);
+            ruleRect.anchorMax = new Vector2(0.5f, 0.5f);
+            ruleRect.anchoredPosition = new Vector2(400f, 230f);
+            ruleRect.sizeDelta = new Vector2(640f, 160f);
+            ruleText.fontSize = 32f;
+            ruleText.alignment = TextAlignmentOptions.TopLeft;
+            ruleText.color = new Color(0.45f, 0.85f, 0.55f);
+        }
+
+        // The mockup has no centre divider
+        Transform divider = canvasRoot != null ? canvasRoot.Find("Divider") : null;
+        if (divider != null)
+        {
+            divider.gameObject.SetActive(false);
+        }
     }
 
     // ═══════════════════════════════════════════════════════════════
@@ -136,12 +271,13 @@ public class CollectionUIController : MonoBehaviour
         _scrollRect.elasticity   = 0.1f;
         _scrollRect.scrollSensitivity = 20f;
 
-        // Add Mask + Image for clipping
+        // Add Mask + Image for clipping; the image itself stays invisible so
+        // cards sit directly on the collection box art
         Image scrollBg = scrollObj.AddComponent<Image>();
-        scrollBg.color = new Color(0.06f, 0.08f, 0.16f, 0.5f);
+        scrollBg.color = Color.white;
         scrollBg.raycastTarget = true;
         Mask mask = scrollObj.AddComponent<Mask>();
-        mask.showMaskGraphic = true;
+        mask.showMaskGraphic = false;
 
         // Create Content container
         GameObject contentObj = new GameObject("Content", typeof(RectTransform));
@@ -359,6 +495,17 @@ public class CollectionUIController : MonoBehaviour
         _filledSlotCount = 0;
         _lockedRarity    = null;
 
+        // Empty slots are invisible; a card only appears once the player
+        // taps an item to combine and it takes that slot position
+        for (int i = 0; i < 5; i++)
+        {
+            if (combineSlotLabels != null && i < combineSlotLabels.Length && combineSlotLabels[i] != null)
+                combineSlotLabels[i].gameObject.SetActive(false);
+
+            if (combineSlotImages != null && i < combineSlotImages.Length && combineSlotImages[i] != null)
+                combineSlotImages[i].color = new Color(0f, 0f, 0f, 0f);
+        }
+
         // Create artwork images inside each slot (initially hidden)
         for (int i = 0; i < 5; i++)
         {
@@ -562,13 +709,9 @@ public class CollectionUIController : MonoBehaviour
         if (_slotArtworks[slotIndex] != null)
             _slotArtworks[slotIndex].gameObject.SetActive(false);
 
-        // Show label again
-        if (combineSlotLabels != null && slotIndex < combineSlotLabels.Length && combineSlotLabels[slotIndex] != null)
-            combineSlotLabels[slotIndex].gameObject.SetActive(true);
-
-        // Reset slot color
+        // Slot goes back to being invisible (label stays hidden)
         if (combineSlotImages != null && slotIndex < combineSlotImages.Length && combineSlotImages[slotIndex] != null)
-            combineSlotImages[slotIndex].color = new Color(0.17f, 0.17f, 0.24f, 1f);
+            combineSlotImages[slotIndex].color = new Color(0f, 0f, 0f, 0f);
 
         // If all slots are empty, reset rarity lock
         if (_filledSlotCount <= 0)
@@ -591,10 +734,10 @@ public class CollectionUIController : MonoBehaviour
                 _slotArtworks[i].gameObject.SetActive(false);
 
             if (combineSlotLabels != null && i < combineSlotLabels.Length && combineSlotLabels[i] != null)
-                combineSlotLabels[i].gameObject.SetActive(true);
+                combineSlotLabels[i].gameObject.SetActive(false);
 
             if (combineSlotImages != null && i < combineSlotImages.Length && combineSlotImages[i] != null)
-                combineSlotImages[i].color = new Color(0.17f, 0.17f, 0.24f, 1f);
+                combineSlotImages[i].color = new Color(0f, 0f, 0f, 0f);
         }
 
         _filledSlotCount = 0;
@@ -622,13 +765,20 @@ public class CollectionUIController : MonoBehaviour
         {
             combineButton.interactable = canCombine;
 
-            // Visual feedback — change button color
             Image btnImg = combineButton.GetComponent<Image>();
             if (btnImg != null)
             {
-                btnImg.color = canCombine
-                    ? new Color(0.10f, 0.45f, 0.80f, 1f) // bright blue when ready
-                    : new Color(0.06f, 0.20f, 0.38f, 1f); // dim blue otherwise
+                if (btnImg.sprite != null)
+                {
+                    // Sprite-swap art handles the disabled look; never tint it
+                    btnImg.color = Color.white;
+                }
+                else
+                {
+                    btnImg.color = canCombine
+                        ? new Color(0.10f, 0.45f, 0.80f, 1f) // bright blue when ready
+                        : new Color(0.06f, 0.20f, 0.38f, 1f); // dim blue otherwise
+                }
             }
         }
     }
@@ -648,7 +798,7 @@ public class CollectionUIController : MonoBehaviour
         }
         else
         {
-            ruleText.text = "Only combine cards if\nsame rarity";
+            ruleText.text = "You can only combine up to\n5 items with same rarity";
         }
     }
 

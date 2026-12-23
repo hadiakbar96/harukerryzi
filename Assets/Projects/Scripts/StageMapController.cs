@@ -24,7 +24,10 @@ public sealed class StageMapController : MonoBehaviour
     [Tooltip("Battle enemy config per battle stage: 0=Tikus, 1=Kunti, 2=Tiang")]
     [SerializeField] private AduTosEnemyConfig[] stageEnemies;
     [SerializeField] private string battleSceneName = "ClashScene";
+    [Tooltip("Shop scene for the first store node (position 1).")]
     [SerializeField] private string shopSceneName = "Shop";
+    [Tooltip("Shop scene for the second store node (position 3).")]
+    [SerializeField] private string shopScene2Name = "Shop2";
 
     [Header("Audio")]
     [SerializeField] private AudioClip backgroundMusic;
@@ -240,7 +243,7 @@ public sealed class StageMapController : MonoBehaviour
         MapNode node = _nodes[_selectedPos];
         if (node == null || node.Kind == NodeKind.Store)
         {
-            LoadShopScene();
+            LoadShopScene(_selectedPos == 3 ? shopScene2Name : shopSceneName);
             return;
         }
 
@@ -278,9 +281,9 @@ public sealed class StageMapController : MonoBehaviour
 #endif
     }
 
-    private void LoadShopScene()
+    private void LoadShopScene(string sceneName)
     {
-        if (string.IsNullOrWhiteSpace(shopSceneName))
+        if (string.IsNullOrWhiteSpace(sceneName))
         {
             Debug.LogWarning("[StageMap] Missing shop scene name.");
             return;
@@ -288,18 +291,18 @@ public sealed class StageMapController : MonoBehaviour
 
         SceneHistory.SetReturnScene("StageMap");
 
-        if (Application.CanStreamedLevelBeLoaded(shopSceneName))
+        if (Application.CanStreamedLevelBeLoaded(sceneName))
         {
-            SceneManager.LoadScene(shopSceneName);
+            SceneManager.LoadScene(sceneName);
             return;
         }
 
 #if UNITY_EDITOR
         EditorSceneManager.LoadSceneInPlayMode(
-            "Assets/Projects/Scenes/SandBox/Shop.unity",
+            "Assets/Projects/Scenes/SandBox/" + sceneName + ".unity",
             new LoadSceneParameters(LoadSceneMode.Single));
 #else
-        Debug.LogWarning("[StageMap] Scene is not in Build Settings: " + shopSceneName);
+        Debug.LogWarning("[StageMap] Scene is not in Build Settings: " + sceneName);
 #endif
     }
 

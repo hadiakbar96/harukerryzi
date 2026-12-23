@@ -20,7 +20,7 @@ public class SwipeTooltip : MonoBehaviour
     [SerializeField] private float pulseMaxAlpha = 0.9f;
 
     [Header("Arrow Animation")]
-    [SerializeField] private float arrowBobDistance = 0.3f;
+    [SerializeField] private float arrowBobDistance = 0.15f;
     [SerializeField] private float arrowBobSpeed = 1.5f;
 
     // Runtime references
@@ -156,22 +156,22 @@ public class SwipeTooltip : MonoBehaviour
         GameObject arrowObj = new GameObject("SwipeArrow");
         arrowObj.transform.SetParent(_tooltipRoot.transform, false);
         // Between the label (left of the pack) and the pack's left edge
-        _arrowOriginalPos = new Vector3(-(zoneWidth / 2f) - 0.45f, 0f, -0.1f);
+        _arrowOriginalPos = new Vector3(-(zoneWidth / 2f) - 0.6f, 0f, -0.1f);
         arrowObj.transform.localPosition = _arrowOriginalPos;
 
         // Arrow head using a SpriteRenderer triangle approximation
         _arrowRenderer = arrowObj.AddComponent<SpriteRenderer>();
         _arrowRenderer.sprite = CreateArrowSprite();
-        _arrowRenderer.color = new Color(1f, 0.9f, 0.3f, 0.8f);
+        _arrowRenderer.color = new Color(1f, 0.9f, 0.3f, 0.9f);
         _arrowRenderer.sortingOrder = 100;
-        arrowObj.transform.localScale = new Vector3(0.5f, 0.5f, 1f);
+        arrowObj.transform.localScale = new Vector3(0.7f, 0.7f, 1f);
     }
 
     private void CreateLabel(float zoneWidth)
     {
         // Place the label to the left of the pack, on the tear line.
         // The bobbing arrow sits between the label and the pack edge.
-        float labelX = -(zoneWidth / 2f) - 1f;
+        float labelX = -(zoneWidth / 2f) - 1.2f;
 
         // Shadow text
         GameObject shadowObj = new GameObject("LabelShadow");
@@ -181,7 +181,7 @@ public class SwipeTooltip : MonoBehaviour
         _labelShadow = shadowObj.AddComponent<TextMesh>();
         _labelShadow.text = "Swipe here";
         _labelShadow.fontSize = 48;
-        _labelShadow.characterSize = 0.15f;
+        _labelShadow.characterSize = 0.11f;
         _labelShadow.anchor = TextAnchor.MiddleRight;
         _labelShadow.alignment = TextAlignment.Center;
         _labelShadow.color = new Color(0f, 0f, 0f, 0.4f);
@@ -198,7 +198,7 @@ public class SwipeTooltip : MonoBehaviour
         _labelText = labelObj.AddComponent<TextMesh>();
         _labelText.text = "Swipe here";
         _labelText.fontSize = 48;
-        _labelText.characterSize = 0.15f;
+        _labelText.characterSize = 0.11f;
         _labelText.anchor = TextAnchor.MiddleRight;
         _labelText.alignment = TextAlignment.Center;
         _labelText.color = new Color(1f, 0.95f, 0.7f, 0.85f);
